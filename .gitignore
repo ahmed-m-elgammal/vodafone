@@ -1,0 +1,27 @@
+# Secrets and local state. Nothing here belongs in the repository.
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pem
+local.properties
+keystore.properties
+signing.properties
+secrets.properties
+
+# Android build output
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE and OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,36 @@
+# Vodafone Cash gateway phone app
+
+The Android app on Ali's own phone. It reads the Vodafone Cash messages that arrive on the handset, posts each one to the Marketak server, and sends the texts the server asks it to send. It is installed by sideloading, outside the Play Store.
+
+Money never passes through this app or through the server. The customer dials a USSD string, and the money moves wallet to wallet into Ali's Vodafone Cash number. The app's only job is to report that the message arrived, so the server can match it to an order.
+
+This repository is the app's specification and the contract it shares with the server. The server half is not here: the inbound endpoint, both message readers, the transaction ledger, the admin screen and the wallet cap are written in the delivery repository, in pull request 789, green and unmerged.
+
+**Status: nothing is built.** This repository was created empty on 21 December 2026.
+
+## The two things Ali named as number one
+
+**Latency.** A payment terminal is judged by how fast the order reads paid after the message lands. Proposed target: 2.5 seconds p95 from the message landing on the phone to the order reading paid, and 10 seconds including Vodafone's own delivery. The budget hop by hop, and what the app must not do on that path, is in [docs/latency.md](docs/latency.md).
+
+**Cases.** A payment that arrives and is not handled is a customer's money sitting in Ali's wallet with nothing to show for it. Ten phone-side cases, each with what the phone does, what the server sees and what the customer ends up experiencing, are in [docs/failure-cases.md](docs/failure-cases.md).
+
+## The files
+
+| File | One job |
+| --- | --- |
+| [docs/latency.md](docs/latency.md) | The latency budget hop by hop, and the push versus pull decision. |
+| [docs/failure-cases.md](docs/failure-cases.md) | The ten phone-side cases, three columns each. |
+| [docs/payment-flow.md](docs/payment-flow.md) | One payment end to end, and which part of it is the phone's job. |
+| [docs/sim-attribution.md](docs/sim-attribution.md) | Two wallets on one handset, and how a message is tied to a number. |
+| [docs/server-contract.md](docs/server-contract.md) | What the app posts, how it is signed, and what it must never decide. |
+| [docs/settings.md](docs/settings.md) | What is a setting rather than a constant, what exists to be deleted, and the one open question. |
+
+## What this repository must never contain
+
+The app holds a signing secret and posts to a server. Neither belongs in a public repository: no signing key, no token, no endpoint URL, no wallet number that has not been given to customers, and no real customer number or name.
+
+The message samples in these files are masked. The real ones live with the server's tests, where they are needed and where they are not public.
+
+## One question is still open
+
+When the 200,000 EGP monthly cap fills, does the wallet go to cash on delivery until the first of the month, or does it raise a flag that tells Ali to add a number? He has not answered. It is written as open in [docs/settings.md](docs/settings.md), and nothing in this repository decides it.
