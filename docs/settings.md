@@ -2,6 +2,16 @@
 
 Ali asked for an app where changing a wallet number, or adding a route later, is a configuration change rather than a code change. This is the list that follows from it, and what each thing is for.
 
+## What MVVM buys here, in Android's own form
+
+The screen shows the transaction list. It does not decide what is in the list.
+
+The view model holds that screen's state: what is loading, what the filter is, how a matched row looks against an unmatched one. It can be tested without a phone and without Vodafone.
+
+The repository is the only part that touches the outside: the SMS inbox on one side, the server on the other. Changing how messages are read cannot reach the screen or the view model, which is the property that matters when the reader is the part most likely to change.
+
+The practical result: the transaction list and a screen showing only the unmatched rows run off the same view model, and a change to the SMS reader breaks neither.
+
 | Setting | What it does | Lives on | Temporary or permanent |
 | --- | --- | --- | --- |
 | Wallet numbers, and the order they are tried in | Which number the USSD string carries, and where the money lands | server | permanent, changed by editing a row |

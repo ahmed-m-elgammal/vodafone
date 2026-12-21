@@ -14,6 +14,16 @@ This repository is the app's specification and the contract it shares with the s
 
 **Cases.** A payment that arrives and is not handled is a customer's money sitting in Ali's wallet with nothing to show for it. Ten phone-side cases, each with what the phone does, what the server sees and what the customer ends up experiencing, are in [docs/failure-cases.md](docs/failure-cases.md).
 
+## Language: Kotlin, native Android
+
+The app is written in Kotlin, as a native Android app. Not Flutter.
+
+It is a system integration rather than a screen: an SMS receiver, a foreground service that has to survive Android's battery management, and an SMS sender. In Flutter that Kotlin would still have to be written and then reached through a bridge, which puts a layer between the message arriving and it reaching the server, and gives Android one more place to kill it in the background.
+
+Flutter's benefit is one codebase for two platforms. There is no iOS version of this app, because Apple does not let an app read SMS at all, so the benefit does not apply and the cost does.
+
+MVVM still applies, in Android's own form: the screen, the view model, the repository. [docs/settings.md](docs/settings.md) opens with what that buys here.
+
 ## The files
 
 | File | One job |
