@@ -200,6 +200,7 @@
     <string name="webhook_queue_payload_unavailable">الحمولة غير متاحة</string>
     <string name="webhook_queue_no_error">لا يوجد</string>
 
+    <string name="app_header_title">ماركتك</string>
     <string name="app_header_subtitle">بوابة فودافون كاش</string>
     <string name="tab_text_transactions">الحركات</string>
 

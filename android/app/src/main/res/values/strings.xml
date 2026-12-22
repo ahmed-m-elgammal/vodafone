@@ -223,7 +223,7 @@
         You will need to sign up or sign in again to use the cloud server.</string>
 
     <!-- The app's own header: its name and mark, not the upstream vendor's. -->
-    <string name="app_header_title" translatable="false">Marketak</string>
+    <string name="app_header_title">Marketak</string>
     <string name="app_header_subtitle">Vodafone Cash gateway</string>
     <string name="tab_text_transactions">Transactions</string>
 
