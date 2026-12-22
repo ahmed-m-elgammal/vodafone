@@ -40,6 +40,16 @@ class InboxUploadWorker(
     companion object {
         private const val BATCH_SIZE = 100
         private const val MIN_BACKOFF_DELAY_MS = 5000L
+
+        /**
+         * How many times one run chain may back off before it stops and leaves
+         * the messages in the outbox. The contract asks for a bounded retry, and
+         * a phone that cannot reach the server for an hour must not spin: the
+         * next message, or the next app start, enqueues the worker again and the
+         * queue drains then. Linear backoff from five seconds makes this about
+         * four minutes of trying.
+         */
+        private const val MAX_RETRY_ATTEMPTS = 10
         private const val WORK_NAME = "inbox_upload_processor"
 
         fun start(context: Context) {
@@ -77,6 +87,28 @@ class InboxUploadWorker(
         return@withContext try {
             processPending()
             Result.success()
+        } catch (e: RetryableUploadFailure) {
+            val cause = e.cause ?: e
+            logsSvc.insert(
+                LogEntry.Priority.WARN,
+                MODULE_NAME,
+                "Inbox upload failed, will retry: ${cause.message}",
+                mapOf("error" to cause.toString(), "attempt" to (runAttemptCount + 1)),
+            )
+            if (runAttemptCount + 1 >= MAX_RETRY_ATTEMPTS) {
+                // Bounded: stop trying, keep every message on disk, and let the
+                // next arrival or app start pick the queue up again.
+                logsSvc.insert(
+                    LogEntry.Priority.ERROR,
+                    MODULE_NAME,
+                    "Inbox upload still failing after $MAX_RETRY_ATTEMPTS attempts; " +
+                        "messages stay in the outbox",
+                    mapOf("error" to cause.toString()),
+                )
+                Result.success()
+            } else {
+                Result.retry()
+            }
         } catch (e: Exception) {
             logsSvc.insert(
                 LogEntry.Priority.ERROR,
@@ -105,6 +137,14 @@ class InboxUploadWorker(
             gatewayService.uploadInbox(messages)
             repository.complete(entities)
         } catch (e: Exception) {
+            // A 5xx, a timeout or no network says nothing about the messages
+            // themselves, so the whole batch stays queued and the worker backs
+            // off. Only a 4xx is the message's own fault, and only that is
+            // allowed to leave the queue.
+            if (InboxUploadFailure.isRetryable(e)) {
+                throw RetryableUploadFailure(e)
+            }
+
             if (entities.size == 1) {
                 logsSvc.insert(
                     LogEntry.Priority.ERROR,

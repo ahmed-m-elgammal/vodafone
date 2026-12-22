@@ -1,6 +1,7 @@
 package me.capcom.smsgateway.modules.messages
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import me.capcom.smsgateway.data.dao.MessagesDao
 import me.capcom.smsgateway.data.entities.Message
 import me.capcom.smsgateway.data.entities.MessageRecipient
@@ -8,6 +9,7 @@ import me.capcom.smsgateway.data.entities.MessageState
 import me.capcom.smsgateway.data.entities.MessageWithRecipients
 import me.capcom.smsgateway.data.entities.MessagesStats
 import me.capcom.smsgateway.data.entities.MessagesTotals
+import me.capcom.smsgateway.data.entities.OutgoingTransactionDetails
 import me.capcom.smsgateway.data.entities.RecipientState
 import me.capcom.smsgateway.domain.EntitySource
 import me.capcom.smsgateway.domain.ProcessingState
@@ -40,6 +42,18 @@ class MessagesServiceTest {
 
         val selectCalls = mutableListOf<SelectArgs>()
         val selectAscendingCalls = mutableListOf<SelectArgs>()
+
+        override fun selectRecentTransactions(limit: Int): LiveData<List<Message>> =
+            MutableLiveData(emptyList())
+
+        override fun selectTransaction(id: String): LiveData<Message?> =
+            MutableLiveData(null)
+
+        override fun countNotDeliveredTransactions(): LiveData<Int> =
+            MutableLiveData(0)
+
+        override fun selectOutgoingDetails(id: String): LiveData<OutgoingTransactionDetails?> =
+            MutableLiveData(null)
 
         override fun selectDescending(
             source: EntitySource,

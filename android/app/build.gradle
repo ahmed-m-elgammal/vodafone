@@ -143,6 +143,9 @@ dependencies {
     implementation "io.insert-koin:koin-android:$koin_version"
 
     testImplementation("junit:junit:4.13.2")
+    // Lets the upload-failure test drive real 4xx/5xx responses through the same
+    // ktor client configuration the app uses, instead of hand-building exceptions.
+    testImplementation("io.ktor:ktor-client-mock:$ktor_version")
     testImplementation("androidx.arch.core:core-testing:2.1.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
     androidTestImplementation("androidx.test.ext:junit:1.1.3")

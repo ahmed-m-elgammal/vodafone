@@ -1,5 +1,7 @@
 package me.capcom.smsgateway.modules.messages
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.google.gson.GsonBuilder
 import java.util.Date
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,6 +17,7 @@ import me.capcom.smsgateway.data.entities.MessageType
 import me.capcom.smsgateway.data.entities.MessageWithRecipients
 import me.capcom.smsgateway.data.entities.MessagesStats
 import me.capcom.smsgateway.data.entities.MessagesTotals
+import me.capcom.smsgateway.data.entities.OutgoingTransactionDetails
 import me.capcom.smsgateway.data.entities.RecipientState
 import me.capcom.smsgateway.domain.EntitySource
 import me.capcom.smsgateway.domain.MessageContent
@@ -44,6 +47,50 @@ internal open class FakeMessagesDao : MessagesDao {
     val recipients = mutableMapOf<Pair<String, String>, MessageRecipient>()
     val messageHistory = mutableListOf<MessageState>()
     val recipientHistory = mutableListOf<RecipientState>()
+
+    /**
+     * Transaction ledger read, mirroring the Room query
+     * `SELECT * FROM message WHERE type = 'Text' ORDER BY createdAt DESC LIMIT :limit`.
+     * No test drives this fake through the ledger screen; it is here so the fake
+     * stays a complete implementation of the DAO it stands in for.
+     */
+    override fun selectRecentTransactions(limit: Int): LiveData<List<Message>> =
+        MutableLiveData(
+            messages.values
+                .filter { it.type == MessageType.Text }
+                .sortedWith(compareByDescending<Message> { it.createdAt }.thenBy { it.id })
+                .take(limit)
+        )
+
+    /** `SELECT * FROM message WHERE id = :id`, as a one-shot LiveData. */
+    override fun selectTransaction(id: String): LiveData<Message?> =
+        MutableLiveData(messages[id])
+
+    /**
+     * The ledger's "not delivered" counter. The Room query also lists the
+     * 'Cancelling' state, which no longer exists in [ProcessingState], so the
+     * fake counts the states the enum can actually hold.
+     */
+    override fun countNotDeliveredTransactions(): LiveData<Int> =
+        MutableLiveData(
+            messages.values.count {
+                it.type == MessageType.Text && it.state in setOf(
+                    ProcessingState.Pending,
+                    ProcessingState.Failed,
+                )
+            }
+        )
+
+    /** The recipients and first error the ledger row shows for an outgoing message. */
+    override fun selectOutgoingDetails(id: String): LiveData<OutgoingTransactionDetails?> {
+        val rows = recipients.values.filter { it.messageId == id }
+        return MutableLiveData(
+            OutgoingTransactionDetails(
+                recipients = rows.joinToString(", ") { it.phoneNumber }.ifEmpty { null },
+                error = rows.firstOrNull { it.error != null }?.error,
+            )
+        )
+    }
 
     // Actual row-mutation counters (SQL-guard aware, zero-row updates excluded).
     var messageStateWrites = 0
