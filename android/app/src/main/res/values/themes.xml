@@ -43,8 +43,8 @@
         <item name="chipMinTouchTargetSize">32dp</item>
         <item name="android:textSize">12sp</item>
         <item name="checkedIconVisible">false</item>
-        <item name="chipBackgroundColor">@color/brand_surface</item>
-        <item name="android:textColor">@color/brand_text_secondary</item>
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
     </style>
 
     <!-- Tab labels: four tabs, so they are small enough to sit side by side. -->
