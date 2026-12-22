@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marketak brand gradient: accent to primary, as the app icon is drawn. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="@color/brand_primary"
+        android:startColor="@color/brand_accent"
+        android:type="linear" />
+</shape>

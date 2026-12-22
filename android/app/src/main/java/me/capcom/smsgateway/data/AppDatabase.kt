@@ -39,7 +39,7 @@ import me.capcom.smsgateway.modules.gateway.inbox.InboxUploadEntity
         IncomingMessage::class,
         DeviceKey::class,
     ],
-    version = 25,
+    version = 26,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -65,6 +65,7 @@ import me.capcom.smsgateway.modules.gateway.inbox.InboxUploadEntity
         AutoMigration(from = 22, to = 23),
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
+        AutoMigration(from = 25, to = 26),
     ]
 )
 

@@ -12,6 +12,7 @@ import me.capcom.smsgateway.data.entities.MessageState
 import me.capcom.smsgateway.data.entities.MessageWithRecipients
 import me.capcom.smsgateway.data.entities.MessagesStats
 import me.capcom.smsgateway.data.entities.MessagesTotals
+import me.capcom.smsgateway.data.entities.OutgoingTransactionDetails
 import me.capcom.smsgateway.data.entities.RecipientState
 import me.capcom.smsgateway.domain.EntitySource
 import me.capcom.smsgateway.domain.ProcessingState
@@ -104,6 +105,33 @@ interface MessagesDao {
         limit: Int,
         offset: Int
     ): List<MessageWithRecipients>
+    //#endregion
+
+
+    //#region Transaction ledger
+
+    @Query("SELECT * FROM message WHERE type = 'Text' ORDER BY createdAt DESC LIMIT :limit")
+    fun selectRecentTransactions(limit: Int): LiveData<List<Message>>
+
+    @Query("SELECT * FROM message WHERE id = :id")
+    fun selectTransaction(id: String): LiveData<Message?>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM message
+        WHERE type = 'Text' AND state IN ('Pending', 'Failed', 'Cancelling')
+        """
+    )
+    fun countNotDeliveredTransactions(): LiveData<Int>
+
+    @Query(
+        """
+        SELECT
+            (SELECT GROUP_CONCAT(phoneNumber, ', ') FROM messagerecipient WHERE messageId = :id) AS recipients,
+            (SELECT error FROM messagerecipient WHERE messageId = :id AND error IS NOT NULL LIMIT 1) AS error
+        """
+    )
+    fun selectOutgoingDetails(id: String): LiveData<OutgoingTransactionDetails?>
     //#endregion
 
     @Insert

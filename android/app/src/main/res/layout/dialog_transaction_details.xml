@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One transaction, opened from a row. The message is shown whole and
+  selectable, exactly as it arrived or left, because that text is the evidence
+  a person takes to Vodafone or to the server.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/brand_surface"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/textTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/brand_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                tools:text="@string/transactions_money_in" />
+
+            <TextView
+                android:id="@+id/textState"
+                style="@style/Widget.Marketak.Pill"
+                android:backgroundTint="@color/state_success_soft"
+                android:textColor="@color/state_on_success_soft"
+                android:textStyle="bold"
+                tools:text="@string/transactions_state_reached" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/brand_text_secondary"
+            android:textSize="12sp"
+            tools:text="22 December 2026, 10:42" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:text="@string/transactions_detail_amount"
+                android:textColor="@color/brand_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/textAmount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/brand_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="EGP 250.00" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:text="@string/transactions_detail_code"
+                android:textColor="@color/brand_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/textCode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/brand_text_primary"
+                android:textSize="15sp"
+                tools:text="884213" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowParty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/textPartyLabel"
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:text="@string/transactions_detail_from"
+                android:textColor="@color/brand_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/textPartyValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/brand_text_primary"
+                android:textSize="15sp"
+                tools:text="+201025846123" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowAttempts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:text="@string/transactions_detail_attempts"
+                android:textColor="@color/brand_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/textAttempts"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/brand_text_primary"
+                android:textSize="15sp"
+                tools:text="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/transactions_detail_error"
+                android:textColor="@color/brand_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/textError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_pill"
+                android:backgroundTint="@color/state_error_soft"
+                android:padding="8dp"
+                android:textColor="@color/state_on_error_soft"
+                android:textSize="12sp"
+                tools:text="Inbox upload failed: timeout" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/transactions_detail_message"
+            android:textColor="@color/brand_text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_pill"
+            android:backgroundTint="@color/brand_background"
+            android:lineSpacingExtra="4dp"
+            android:padding="12dp"
+            android:textColor="@color/brand_text_primary"
+            android:textIsSelectable="true"
+            android:textSize="15sp"
+            tools:text="تم تحويل مبلغ 250.00 جنيه من 01025846123. رقم العملية 884213. رصيدك الجديد 1,250.00 جنيه." />
+
+        <TextView
+            android:id="@+id/textNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/brand_text_secondary"
+            android:textSize="11sp"
+            tools:text="@string/transactions_detail_arrived_note" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonClose"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="6dp"
+            android:text="@string/transactions_close"
+            android:textColor="@color/brand_primary" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

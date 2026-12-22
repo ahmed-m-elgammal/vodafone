@@ -31,6 +31,7 @@ class InboxUploadService : KoinComponent {
     fun enqueue(
         context: Context,
         message: InboxMessage,
+        incomingMessageId: String,
         sender: String,
         recipient: String?,
         simNumber: Int?,
@@ -44,7 +45,8 @@ class InboxUploadService : KoinComponent {
 
         // The server only accepts encrypted inbox messages, and encryption
         // requires a passphrase. Skip with an actionable message instead of
-        // failing inside the encryption provider.
+        // failing inside the encryption provider, and say so on the message:
+        // this is a payment text that will never reach the server on its own.
         if (encryptionSettings.passphrase == null) {
             logsService.insert(
                 LogEntry.Priority.WARN,
@@ -52,6 +54,7 @@ class InboxUploadService : KoinComponent {
                 "Inbox upload skipped: encryption passphrase is not set. " +
                         "Set it in Settings → Encryption → Passphrase to upload received messages to the server",
             )
+            markFailed(incomingMessageId, InboxUploadRepository.REASON_NO_PASSPHRASE)
             return
         }
 
@@ -59,6 +62,7 @@ class InboxUploadService : KoinComponent {
             try {
                 val mapped = mapAndEncrypt(message) ?: return@launch
                 repository.enqueue(
+                    incomingMessageId = incomingMessageId,
                     messageId = mapped.messageId,
                     type = mapped.type,
                     senderEncrypted = encryptionService.encrypt(sender),
@@ -77,6 +81,30 @@ class InboxUploadService : KoinComponent {
                     mapOf(
                         "error" to (e.message ?: e.toString()),
                         "stackTrace" to e.stackTraceToString(),
+                    )
+                )
+                repository.markFailed(incomingMessageId, e.message ?: e.toString())
+            }
+        }
+    }
+
+    /** A message that will not be uploaded at all: the ledger has to say so. */
+    fun skip(incomingMessageId: String, reason: String) {
+        markFailed(incomingMessageId, reason)
+    }
+
+    private fun markFailed(incomingMessageId: String, reason: String) {
+        scope.launch {
+            try {
+                repository.markFailed(incomingMessageId, reason)
+            } catch (e: Exception) {
+                logsService.insert(
+                    LogEntry.Priority.ERROR,
+                    MODULE_NAME,
+                    "Failed to record the upload state of a message",
+                    mapOf(
+                        "incomingMessageId" to incomingMessageId,
+                        "error" to (e.message ?: e.toString()),
                     )
                 )
             }

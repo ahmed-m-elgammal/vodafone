@@ -138,10 +138,30 @@ class ReceiverService : KoinComponent {
             SubscriptionsHelper.getPhoneNumber(context, it)
         }
 
+        if (incomingMessagesService.isMessageProcessed(message)) {
+            logsService.insert(
+                LogEntry.Priority.DEBUG,
+                MODULE_NAME,
+                "ReceiverService::process - duplicate message, skipping",
+                mapOf(
+                    "messageType" to message.javaClass.simpleName,
+                    "date" to message.date,
+                    "subscriptionId" to message.subscriptionId,
+                )
+            )
+            return null
+        }
+
+        // The message is written down before it is queued, so the queue has a
+        // row to write the outcome back to: whether it reached the server is
+        // kept on the message, and that is what the Transactions screen reads.
+        val incoming = incomingMessagesService.save(message)
+
         try {
             gatewayService.enqueueInboxMessage(
                 context,
                 message,
+                incoming.id,
                 message.address,
                 recipient,
                 simNumber,
@@ -158,22 +178,6 @@ class ReceiverService : KoinComponent {
                 )
             )
         }
-
-        if (incomingMessagesService.isMessageProcessed(message)) {
-            logsService.insert(
-                LogEntry.Priority.DEBUG,
-                MODULE_NAME,
-                "ReceiverService::process - duplicate message, skipping",
-                mapOf(
-                    "messageType" to message.javaClass.simpleName,
-                    "date" to message.date,
-                    "subscriptionId" to message.subscriptionId,
-                )
-            )
-            return null
-        }
-
-        val incoming = incomingMessagesService.save(message)
 
         return when (message) {
             is InboxMessage.Text -> WebHookEvent.SmsReceived to SmsEventPayload.SmsReceived(

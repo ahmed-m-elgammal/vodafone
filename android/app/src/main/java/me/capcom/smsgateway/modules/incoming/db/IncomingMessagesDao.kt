@@ -77,6 +77,70 @@ interface IncomingMessagesDao {
     )
     fun delete(from: Long, to: Long, types: Set<IncomingMessageType>)
 
+
+    //#region Transaction ledger
+    //
+    // The ledger reads the same rows the incoming log already keeps: nothing is
+    // copied, nothing is polled, and a message that arrived is on the screen
+    // because it is in this table.
+
+    @Query(
+        """
+        SELECT * FROM incoming_messages
+        WHERE type IN ('SMS', 'DATA_SMS')
+        ORDER BY createdAt DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    fun selectRecentTransactions(limit: Int): LiveData<List<IncomingMessage>>
+
+    @Query("SELECT * FROM incoming_messages WHERE id = :id LIMIT 1")
+    fun selectTransaction(id: String): LiveData<IncomingMessage?>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM incoming_messages
+        WHERE type IN ('SMS', 'DATA_SMS') AND uploadState IN ('Queued', 'Failed')
+        """
+    )
+    fun countNotDeliveredTransactions(): LiveData<Int>
+
+    @Query(
+        """
+        UPDATE incoming_messages
+        SET uploadState = :state, uploadError = :error, uploadUpdatedAt = :updatedAt
+        WHERE id = :id
+        """
+    )
+    suspend fun setUploadState(
+        id: String,
+        state: IncomingMessageUploadState,
+        error: String?,
+        updatedAt: Long,
+    )
+
+    @Query(
+        """
+        UPDATE incoming_messages
+        SET uploadState = 'Sent', uploadError = NULL, uploadUpdatedAt = :updatedAt
+        WHERE id IN (:ids)
+        """
+    )
+    suspend fun markUploaded(ids: List<String>, updatedAt: Long)
+
+    @Query(
+        """
+        UPDATE incoming_messages
+        SET uploadState = 'Failed',
+            uploadError = :error,
+            uploadUpdatedAt = :updatedAt,
+            uploadAttempts = uploadAttempts + 1
+        WHERE id IN (:ids)
+        """
+    )
+    suspend fun markUploadFailed(ids: List<String>, error: String?, updatedAt: Long)
+    //#endregion
+
     @Query("DELETE FROM incoming_messages WHERE createdAt < :until")
     suspend fun truncate(until: Long)
 }

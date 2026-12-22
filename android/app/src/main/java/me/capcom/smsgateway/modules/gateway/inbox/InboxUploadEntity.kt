@@ -18,6 +18,14 @@ data class InboxUploadEntity(
     @ColumnInfo(name = "message_id")
     val messageId: String,
 
+    /**
+     * The id of the incoming message row this upload belongs to, so the outcome
+     * can be written back onto the message a person will look at. Null on rows
+     * queued before this column existed.
+     */
+    @ColumnInfo(name = "incoming_id")
+    val incomingId: String? = null,
+
     @ColumnInfo(name = "type")
     val type: String,
 

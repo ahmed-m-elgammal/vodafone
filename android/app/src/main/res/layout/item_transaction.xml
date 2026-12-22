@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One row of the ledger: when, which direction, how much, which code, and
+  whether it got there. The rail down the leading edge carries the state colour,
+  so a failed row is visible while scrolling without reading anything.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:minHeight="88dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <View
+        android:id="@+id/viewStateRail"
+        android:layout_width="4dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:background="@color/state_success" />
+
+    <ImageView
+        android:id="@+id/imageDirection"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_direction_badge"
+        android:contentDescription="@null"
+        android:padding="8dp"
+        android:src="@drawable/ic_arrow_in"
+        app:layout_constraintStart_toEndOf="@id/viewStateRail"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/textDirection"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="8dp"
+        android:textColor="@color/brand_text_secondary"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/textTime"
+        app:layout_constraintStart_toEndOf="@id/imageDirection"
+        app:layout_constraintTop_toTopOf="@id/imageDirection"
+        tools:text="@string/transactions_money_in" />
+
+    <TextView
+        android:id="@+id/textTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="14dp"
+        android:textColor="@color/brand_text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBaseline_toBaselineOf="@id/textDirection"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="10:42" />
+
+    <TextView
+        android:id="@+id/textDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="14dp"
+        android:textColor="@color/brand_text_secondary"
+        android:textSize="11sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textTime"
+        tools:text="21 Dec" />
+
+    <TextView
+        android:id="@+id/textAmount"
+        style="@style/TextAppearance.Marketak.Amount"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintEnd_toStartOf="@id/textCode"
+        app:layout_constraintStart_toStartOf="@id/textDirection"
+        app:layout_constraintTop_toBottomOf="@id/textDirection"
+        tools:text="EGP 250.00" />
+
+    <TextView
+        android:id="@+id/textCode"
+        style="@style/Widget.Marketak.Pill"
+        android:layout_marginEnd="14dp"
+        android:backgroundTint="@color/brand_neutral_tint"
+        android:textColor="@color/brand_text_primary"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/textAmount"
+        tools:text="Code 884213" />
+
+    <TextView
+        android:id="@+id/textState"
+        style="@style/Widget.Marketak.Pill"
+        android:layout_marginTop="6dp"
+        android:backgroundTint="@color/state_success_soft"
+        android:textColor="@color/state_on_success_soft"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="@id/textDirection"
+        app:layout_constraintTop_toBottomOf="@id/textAmount"
+        tools:text="@string/transactions_state_reached" />
+
+    <TextView
+        android:id="@+id/textPreview"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="14dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/brand_text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@id/textState"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/textState"
+        app:layout_constraintTop_toTopOf="@id/textState"
+        tools:text="تم تحويل مبلغ 250.00 جنيه من 01025846123" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

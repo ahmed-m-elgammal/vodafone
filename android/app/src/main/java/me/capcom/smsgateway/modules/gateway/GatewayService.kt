@@ -11,6 +11,7 @@ import me.capcom.smsgateway.helpers.SubscriptionsHelper
 import me.capcom.smsgateway.modules.device.DeviceService
 import me.capcom.smsgateway.modules.events.EventBus
 import me.capcom.smsgateway.modules.gateway.events.DeviceRegisteredEvent
+import me.capcom.smsgateway.modules.gateway.inbox.InboxUploadRepository
 import me.capcom.smsgateway.modules.gateway.inbox.InboxUploadService
 import me.capcom.smsgateway.modules.gateway.inbox.InboxUploadWorker
 import me.capcom.smsgateway.modules.gateway.services.SSEForegroundService
@@ -337,17 +338,24 @@ class GatewayService(
     fun enqueueInboxMessage(
         context: Context,
         message: InboxMessage,
+        incomingMessageId: String,
         sender: String,
         recipient: String?,
         simNumber: Int?,
         date: Date,
     ) {
         if (!settings.enabled) {
+            // Nothing is being uploaded, and saying nothing would leave a
+            // payment text looking handled. Record it on the message instead.
+            inboxUploadService.skip(
+                incomingMessageId,
+                InboxUploadRepository.REASON_GATEWAY_OFF,
+            )
             return
         }
 
         inboxUploadService.enqueue(
-            context, message, sender, recipient, simNumber, date
+            context, message, incomingMessageId, sender, recipient, simNumber, date
         )
     }
 

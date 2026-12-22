@@ -99,12 +99,11 @@ class InboxUploadWorker(
     private suspend fun uploadRecursive(entities: List<InboxUploadEntity>) {
         if (entities.isEmpty()) return
 
-        val ids = entities.map { it.id }
         val messages = entities.map { entity -> buildMessage(entity) }
 
         try {
             gatewayService.uploadInbox(messages)
-            repository.complete(ids)
+            repository.complete(entities)
         } catch (e: Exception) {
             if (entities.size == 1) {
                 logsSvc.insert(
@@ -113,7 +112,10 @@ class InboxUploadWorker(
                     "Inbox upload failed: ${e.message}",
                     mapOf("message" to entities[0], "error" to e.toString()),
                 )
-                repository.complete(ids)
+                // The queue row goes so the worker does not spin on a message
+                // the server refuses, and the failure is kept on the message
+                // itself, where the Transactions screen shows it.
+                repository.fail(entities, e.message ?: e.toString())
             } else {
                 val mid = entities.size / 2
                 uploadRecursive(entities.subList(0, mid))

@@ -47,7 +47,7 @@
     <string name="listening_to_the_server_events">الاستماع لأحداث الخادم…</string>
     <string name="local_address">العنوان المحلي</string>
     <string name="local_server_dotdotdot">خادم محلي…</string>
-    <string name="local_sms_gateway_notifications">إشعارات SMSGate المحلية</string>
+    <string name="local_sms_gateway_notifications">إشعارات ماركتك</string>
     <string name="local">محلي</string>
     <string name="login_code_expires">تنتهي صلاحية كود الدخول في %1$s</string>
     <string name="login_code">كود الدخول</string>
@@ -99,8 +99,8 @@
     <string name="sign_in">تسجيل الدخول</string>
     <string name="sign_up">إنشاء حساب</string>
     <string name="signing_key">مفتاح التوقيع</string>
-    <string name="sms_gateway_is_running_on_port">SMSGate يعمل على المنفذ %1$d</string>
-    <string name="sms_gateway">SMSGate</string>
+    <string name="sms_gateway_is_running_on_port">ماركتك يعمل على المنفذ %1$d</string>
+    <string name="sms_gateway">ماركتك</string>
     <string name="success_long_press_to_copy">نجاح، اضغط مطولاً للنسخ</string>
     <string name="system">النظام</string>
     <string name="tab_text_home">الرئيسية</string>
@@ -199,4 +199,42 @@
     <string name="webhook_queue_label_payload">الحمولة</string>
     <string name="webhook_queue_payload_unavailable">الحمولة غير متاحة</string>
     <string name="webhook_queue_no_error">لا يوجد</string>
+
+    <string name="app_header_subtitle">بوابة فودافون كاش</string>
+    <string name="tab_text_transactions">الحركات</string>
+
+    <string name="transactions_title">الحركات</string>
+    <string name="transactions_money_in">مبلغ داخل</string>
+    <string name="transactions_text_out">رسالة خارجة</string>
+    <string name="transactions_no_amount">بدون مبلغ</string>
+    <string name="transactions_code">كود %1$s</string>
+    <string name="transactions_state_reached">وصل للسيرفر</string>
+    <string name="transactions_state_sent">تم الإرسال</string>
+    <string name="transactions_state_queued">في الانتظار</string>
+    <string name="transactions_state_failed">فشل</string>
+    <string name="transactions_state_cancelled">ملغى</string>
+    <string name="transactions_state_unknown">غير مسجل</string>
+    <string name="transactions_all_delivered">كل الحركات وصلت</string>
+    <string name="transactions_all_delivered_hint">كل رسالة على هذا الهاتف وصلت للسيرفر.</string>
+    <string name="transactions_not_delivered">%1$d لم تصل</string>
+    <string name="transactions_not_delivered_hint">هذه لم تصل للسيرفر. اضغط لعرضها وحدها.</string>
+    <string name="transactions_show_all">عرض الكل</string>
+    <string name="transactions_show_undelivered">عرض</string>
+    <string name="transactions_filter_all">الكل</string>
+    <string name="transactions_filter_undelivered">لم تصل (%1$d)</string>
+    <string name="transactions_empty">لا توجد حركات بعد</string>
+    <string name="transactions_empty_undelivered">لا يوجد شيء لم يصل</string>
+    <string name="transactions_detail_title">حركة</string>
+    <string name="transactions_detail_time">الوقت</string>
+    <string name="transactions_detail_amount">المبلغ</string>
+    <string name="transactions_detail_code">الكود</string>
+    <string name="transactions_detail_from">من</string>
+    <string name="transactions_detail_to">إلى</string>
+    <string name="transactions_detail_state">الحالة</string>
+    <string name="transactions_detail_attempts">محاولات فاشلة</string>
+    <string name="transactions_detail_error">سبب الفشل</string>
+    <string name="transactions_detail_message">الرسالة</string>
+    <string name="transactions_detail_arrived_note">كما وصلت على الهاتف بالضبط.</string>
+    <string name="transactions_detail_left_note">كما أُرسلت من الهاتف بالضبط.</string>
+    <string name="transactions_close">إغلاق</string>
 </resources>
