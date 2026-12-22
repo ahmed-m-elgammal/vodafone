@@ -8,6 +8,26 @@ This repository holds the app and the contract it shares with the server. The se
 
 **Status: the app is adopted and rebranded, and it builds.** Instead of writing the app from scratch, it is the open-source SMS Gateway for Android, brought into [`android/`](android) and changed to fit the work described here. It now carries the Marketak name, icon and colours, and it has a Transactions screen: every payment text in and every confirmation text out, with the ones that did not reach the server counted at the top. [docs/app-adaptations.md](docs/app-adaptations.md) carries the licence and what it asks of us, every change with its reason, and what was deliberately left alone. It is compiled now: CI builds the debug APK and runs its unit tests on every push and pull request, without the private Firebase file. Nothing is released or deployed.
 
+## Building it for test or for production
+
+One choice at the top of a CI run, and the APK it hands back already points at
+that server. Nobody types an address on the handset.
+
+- Run the workflow by hand (**Actions**, then **Android CI**, then **Run
+  workflow**) and pick `test` or `production`. Leave it alone and it is `test`:
+  a push or a pull request always builds the test one, and a production build
+  also asks for the word `production` typed in, so it cannot happen by accident.
+- The two builds install side by side. Production keeps the application id
+  `me.capcom.smsgateway`; the test build is `me.capcom.smsgateway.test`, and its
+  launcher name reads "Marketak test".
+- Both builds run the unit tests, whichever one you picked to package.
+
+The addresses are written in one place, [`android/gateway-endpoints.properties`](android/gateway-endpoints.properties):
+one line for the test server, one for the production server, and the gateway
+they register with. The build bakes them in, the settings screen shows the
+address and cannot edit it, and a build whose address line is blank stops
+instead of producing an APK that points nowhere.
+
 ## The two things Ali named as number one
 
 **Latency.** A payment terminal is judged by how fast the order reads paid after the message lands. Proposed target: 2.5 seconds p95 from the message landing on the phone to the order reading paid, and 10 seconds including Vodafone's own delivery. The budget hop by hop, and what the app must not do on that path, is in [docs/latency.md](docs/latency.md).

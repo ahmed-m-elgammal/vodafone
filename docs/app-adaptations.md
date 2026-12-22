@@ -101,6 +101,20 @@ top. [transactions-screen.md](transactions-screen.md) is the whole of it. It cos
 one new screen, one new tab and four columns on a table that already existed: no
 polling, no worker, no service, no permission, no third copy of the messages.
 
+**One build per server.** The app used to find its address in a setting
+somebody typed on the handset, and fell back to the vendor's cloud when nobody
+had. That is two ways to end up pointing at the wrong place, and both of them
+are gone. There are now two builds, `testServer` and `productionServer`, and
+each bakes its own addresses in from
+[`android/gateway-endpoints.properties`](../android/gateway-endpoints.properties),
+the one file where they are written: the webhook the phone registers (ours, one
+per project) and the gateway it registers with (the same for both). The settings
+screen shows the address and cannot edit it, an imported settings file cannot
+move it, and a build whose address line is blank stops before an APK exists.
+Production keeps `me.capcom.smsgateway`; the test build is
+`me.capcom.smsgateway.test`, labelled "Marketak test", so the two install side
+by side on one phone.
+
 **What is still the vendor's.** The application id is still
 `me.capcom.smsgateway`, so the package name and the install path carry their
 domain. Renaming a package is mechanical but it touches every import and every
@@ -118,4 +132,7 @@ build writes `app/schemas/.../26.json`, which is why it is not in this commit.
 - Android SDK 34, JDK 17, and Gradle from the wrapper in `android/`.
 - `android/app/google-services.json` is gitignored upstream and injected from a CI secret there, so it is not in this repository. Without a Firebase project of our own the app cannot receive cloud push, and it falls back to its periodic pull worker. The app still registers and still sends.
 - A signing keystore for a release build, or the debug variant.
+- Which server it talks to: `testServer` or `productionServer`. CI offers it as
+  one choice at the top of the run and defaults to test; locally it is
+  `./gradlew assembleTestServerDebug` or `assembleProductionServerDebug`.
 - The send path the server uses is the gateway's cloud API (`/3rdparty/v1/messages`), so the phone registers with the cloud server and the app runs in Cloud server mode. The webhook is configured in the app, and the signing key it shows is the one the server holds as a secret.

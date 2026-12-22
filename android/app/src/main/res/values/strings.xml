@@ -101,6 +101,7 @@
     <string name="processing_webhook_queue">Processing webhook queue…</string>
     <string name="processing_inbox_queue">Processing inbox upload…</string>
     <string name="server_address">Server address</string>
+    <string name="no_server_in_this_build">Not set in this build</string>
     <string name="server">Server</string>
     <string name="set_maximum_value_to_activate">Set maximum value to activate</string>
     <string name="settings_address_is_sms_capcom_me" translatable="false">api.sms-gate.app</string>

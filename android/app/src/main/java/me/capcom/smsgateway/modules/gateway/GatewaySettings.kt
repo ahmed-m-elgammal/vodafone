@@ -1,5 +1,6 @@
 package me.capcom.smsgateway.modules.gateway
 
+import me.capcom.smsgateway.BuildConfig
 import me.capcom.smsgateway.modules.settings.Exporter
 import me.capcom.smsgateway.modules.settings.Importer
 import me.capcom.smsgateway.modules.settings.KeyValueStorage
@@ -43,8 +44,17 @@ class GatewaySettings(
         registrationInfo = registrationInfo?.copy(password = null)
     }
 
+    /**
+     * The server this build talks to. It is baked in at build time from
+     * android/gateway-endpoints.properties and nothing on the handset can move
+     * it, so an APK can never be talked into registering somewhere else.
+     */
     val serverUrl: String
-        get() = storage.get<String?>(CLOUD_URL) ?: PUBLIC_URL
+        get() = BuildConfig.GATEWAY_URL
+
+    /** False when the build was made without an address; the app then registers nowhere. */
+    val hasServerAddress: Boolean
+        get() = serverUrl.isNotBlank()
     val privateToken: String?
         get() = storage.get<String>(PRIVATE_TOKEN)
 
@@ -61,7 +71,6 @@ class GatewaySettings(
         private const val PRIVATE_TOKEN = "private_token"
         private const val NOTIFICATION_CHANNEL = "notification_channel"
 
-        const val PUBLIC_URL = "https://api.sms-gate.app/mobile/v1"
     }
 
     override fun export(): Map<String, *> {
@@ -74,18 +83,10 @@ class GatewaySettings(
     override fun import(data: Map<String, *>): Boolean {
         return data.map {
             when (it.key) {
-                CLOUD_URL -> {
-                    val url = it.value?.toString() ?: PUBLIC_URL
-                    if (url != null && !url.startsWith("https://")) {
-                        throw IllegalArgumentException("url must start with https://")
-                    }
-
-                    val changed = serverUrl != url
-
-                    storage.set(it.key, url)
-
-                    changed
-                }
+                // An imported file cannot move the build: the address comes
+                // from the build itself. Older exports carry this key and it
+                // is ignored on purpose.
+                CLOUD_URL -> false
 
                 PRIVATE_TOKEN -> {
                     val newValue = it.value?.toString()

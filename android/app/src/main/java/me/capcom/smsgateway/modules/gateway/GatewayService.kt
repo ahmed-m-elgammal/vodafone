@@ -54,6 +54,10 @@ class GatewayService(
     fun start(context: Context) {
         if (!settings.enabled) return
 
+        // A build made without an address cannot register anywhere. Refusing to
+        // start beats failing against an empty URL on every message.
+        if (!settings.hasServerAddress) return
+
         PushService.register(context)
         PullMessagesWorker.start(context)
         WebhooksUpdateWorker.start(context)

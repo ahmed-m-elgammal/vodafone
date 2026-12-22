@@ -3,6 +3,7 @@ package me.capcom.smsgateway.modules.webhooks
 import android.content.Context
 import android.webkit.URLUtil
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils
+import me.capcom.smsgateway.BuildConfig
 import me.capcom.smsgateway.R
 import me.capcom.smsgateway.domain.EntitySource
 import me.capcom.smsgateway.helpers.BuildHelper
@@ -34,6 +35,7 @@ class WebHooksService(
     private val eventsReceiver by lazy { EventsReceiver() }
 
     fun start(context: Context) {
+        applyBuildWebhook()
         eventsReceiver.start()
         ReviewWebhooksWorker.start(context)
         WebhookQueueProcessorWorker.start(context, webhooksSettings.internetRequired)
@@ -43,6 +45,34 @@ class WebHooksService(
         WebhookQueueProcessorWorker.stop(context)
         ReviewWebhooksWorker.stop(context)
         eventsReceiver.stop()
+    }
+
+    private companion object {
+        // One row, always the same one, so the build's webhook replaces itself.
+        const val BUILD_WEBHOOK_ID = "build-webhook"
+    }
+
+    /**
+     * The webhook this build registers with the gateway, so that a payment text
+     * reaches the server the build was made for. The id is fixed: changing the
+     * address in android/gateway-endpoints.properties and installing a new
+     * build replaces the registration instead of piling up a second one.
+     */
+    fun applyBuildWebhook() {
+        val url = BuildConfig.WEBHOOK_URL
+        if (url.isBlank()) return
+
+        val existing = webHooksDao.selectBySource(EntitySource.Cloud).firstOrNull { it.id == BUILD_WEBHOOK_ID }
+        if (existing != null && existing.url == url && existing.event == WebHookEvent.SmsReceived) return
+
+        webHooksDao.upsert(
+            WebHook(
+                id = BUILD_WEBHOOK_ID,
+                url = url,
+                event = WebHookEvent.SmsReceived,
+                source = EntitySource.Cloud,
+            )
+        )
     }
 
     fun select(source: EntitySource?): List<WebHookDTO> {

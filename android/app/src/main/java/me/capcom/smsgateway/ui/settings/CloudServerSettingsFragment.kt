@@ -32,32 +32,16 @@ class CloudServerSettingsFragment : BasePreferenceFragment() {
         findPreference<Preference>("transient.device_id")?.summary =
             settings.deviceId ?: getString(R.string.n_a)
 
-        findPreference<EditTextPreference>("gateway.cloud_url")?.setSummaryProvider {
-            val hostname = preferenceManager.sharedPreferences?.getString(it.key, null)
-            if (hostname.isNullOrEmpty()) {
-                preferenceManager.sharedPreferences?.edit(true) {
-                    putString(it.key, GatewaySettings.PUBLIC_URL)
-                }
-                return@setSummaryProvider GatewaySettings.PUBLIC_URL
+        // The address is baked in at build time (android/gateway-endpoints.properties).
+        // It is shown here and cannot be edited: a build always points where its
+        // build said it would, and nobody has to type a server on the handset.
+        findPreference<Preference>("gateway.cloud_url")?.apply {
+            isEnabled = false
+            summary = if (settings.hasServerAddress) {
+                settings.serverUrl
+            } else {
+                getString(R.string.no_server_in_this_build)
             }
-            return@setSummaryProvider hostname
-        }
-
-
-        findPreference<EditTextPreference>("gateway.cloud_url")?.setOnPreferenceChangeListener { _, newValue ->
-            val value = newValue as? String
-            if (value.isNullOrEmpty()) {
-                return@setOnPreferenceChangeListener true
-            }
-
-            try {
-                URL(value)
-            } catch (e: Exception) {
-                showToast(getString(R.string.invalid_url))
-                return@setOnPreferenceChangeListener false
-            }
-
-            true
         }
 
         findPreference<EditTextPreference>("gateway.username")?.setSummaryProvider {
