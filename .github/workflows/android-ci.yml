@@ -180,10 +180,19 @@ jobs:
           path: android/app/build/reports/tests
           if-no-files-found: ignore
 
+      # One file name per server, so the two downloads are told apart on the
+      # phone and in the downloads folder.
+      - name: Name the APK after the server it points at
+        run: |
+          set -e
+          cp "app/build/outputs/apk/${SERVER}/debug/app-${SERVER}-debug.apk" \
+             "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
+          ls -l "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
+
       - name: Upload the APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: marketak-${{ github.event.inputs.server || 'test' }}-debug
-          path: android/app/build/outputs/apk/**/*.apk
+          path: android/app/build/outputs/apk/marketak-*-debug.apk
           if-no-files-found: error
