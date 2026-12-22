@@ -9,9 +9,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Cancel a superseded run on a pull request, where only the newest commit
+# matters, but let a run on the default branch finish: a cancelled run there
+# looks like a failure and tells nobody anything.
 concurrency:
   group: android-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
