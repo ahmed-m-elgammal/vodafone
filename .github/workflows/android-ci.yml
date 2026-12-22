@@ -8,6 +8,18 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      server:
+        description: "Which server the APK points at"
+        type: choice
+        options:
+          - test
+          - production
+        default: test
+      confirm:
+        description: "For a production build, type the word: production"
+        type: string
+        default: ""
 
 # Cancel a superseded run on a pull request, where only the newest commit
 # matters, but let a run on the default branch finish: a cancelled run there
@@ -23,10 +35,52 @@ jobs:
     defaults:
       run:
         working-directory: android
+    env:
+      # A push or a pull request always builds the test one. Only a manual run
+      # can say otherwise, and production also needs the word typed below.
+      SERVER: ${{ github.event.inputs.server || 'test' }}
+      CONFIRM: ${{ github.event.inputs.confirm || '' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Refuses an accidental production build before anything is compiled.
+      - name: Which server
+        run: |
+          set -e
+          case "$SERVER" in
+            test)
+              FLAVOR=Staging
+              ;;
+            production)
+              if [ "$CONFIRM" != "production" ]; then
+                echo "::error::A production build needs the confirmation field filled with the word production. Nothing was built."
+                exit 1
+              fi
+              FLAVOR=Production
+              ;;
+            *)
+              echo "::error::server must be test or production, not '$SERVER'."
+              exit 1
+              ;;
+          esac
+          echo "FLAVOR=$FLAVOR" >> "$GITHUB_ENV"
+
+          # The address is written in one place, and a blank one stops the run:
+          # an APK that points at no server looks like it works.
+          key="$SERVER.webhook"
+          value=$(sed -n "s|^$key=||p" gateway-endpoints.properties | head -1 | tr -d '[:space:]')
+          if [ -z "$value" ]; then
+            echo "::error::$key is blank in android/gateway-endpoints.properties, so the $SERVER build would point at no server. Fill it in and run again."
+            exit 1
+          fi
+          echo "This APK registers $value"
+          {
+            echo "### $SERVER build"
+            echo ""
+            echo "The APK registers: $value"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -63,7 +117,8 @@ jobs:
       # The app is configured by a google-services.json. The real one is the
       # owner's private Firebase configuration and never enters this repository,
       # so CI writes a placeholder with the same shape: the build and the tests
-      # are real, the file is not. Nothing here talks to Firebase.
+      # are real, the file is not. Nothing here talks to Firebase. It carries
+      # both application ids, because each build is a separate package.
       - name: Write placeholder google-services.json
         run: |
           cat > app/google-services.json <<'JSON'
@@ -88,30 +143,58 @@ jobs:
                 "services": {
                   "appinvite_service": { "other_platform_oauth_client": [] }
                 }
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:1111111111111111111111",
+                  "android_client_info": {
+                    "package_name": "me.capcom.smsgateway.test"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  { "current_key": "AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }
+                ],
+                "services": {
+                  "appinvite_service": { "other_platform_oauth_client": [] }
+                }
               }
             ],
             "configuration_version": "1"
           }
           JSON
 
-      - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+      # Both flavours, always: the address rule and the gateway wiring are
+      # tested for the build that ships as well as the one that does not.
+      - name: Unit tests, both builds
+        run: ./gradlew --no-daemon --stacktrace testStagingDebugUnitTest testProductionDebugUnitTest
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Build the ${{ github.event.inputs.server || 'test' }} APK
+        run: ./gradlew --no-daemon --stacktrace assemble${FLAVOR}Debug
 
-      - name: Upload unit test report
+      - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-report
-          path: android/app/build/reports/tests/testDebugUnitTest
+          path: android/app/build/reports/tests
           if-no-files-found: ignore
 
-      - name: Upload debug APK
+      # One file name per server, so the two downloads are told apart on the
+      # phone and in the downloads folder.
+      - name: Name the APK after the server it points at
+        run: |
+          set -e
+          # The Gradle flavour is staging for the test build, production otherwise.
+          FLAVOUR_DIR=$(echo "$FLAVOR" | tr '[:upper:]' '[:lower:]')
+          cp "app/build/outputs/apk/${FLAVOUR_DIR}/debug/app-${FLAVOUR_DIR}-debug.apk" \
+             "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
+          ls -l "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
+
+      - name: Upload the APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: ignore
+          name: marketak-${{ github.event.inputs.server || 'test' }}-debug
+          path: android/app/build/outputs/apk/marketak-*-debug.apk
+          if-no-files-found: error

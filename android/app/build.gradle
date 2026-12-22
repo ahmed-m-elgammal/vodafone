@@ -5,6 +5,38 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+// ---- Which servers this build talks to -------------------------------------
+// The addresses come from android/gateway-endpoints.properties, the one place
+// they are written, and are baked into the APK. Nothing on the handset can
+// change them afterwards.
+def gatewayEndpoints = new Properties()
+def gatewayEndpointsFile = rootProject.file("gateway-endpoints.properties")
+if (!gatewayEndpointsFile.exists()) {
+    throw new GradleException("android/gateway-endpoints.properties is missing: it holds the addresses every build needs.")
+}
+gatewayEndpointsFile.withInputStream { gatewayEndpoints.load(it) }
+
+def endpointValue = { String key -> (gatewayEndpoints.getProperty(key) ?: "").trim() }
+
+def requireEndpoint = { String key, String flavour ->
+    def value = endpointValue(key)
+    if (value.isEmpty()) {
+        throw new GradleException("No address for the ${flavour} build: set ${key}= in android/gateway-endpoints.properties. Nothing was built, because an APK that points at no server looks like it works.")
+    }
+    if (!value.startsWith("https://")) {
+        throw new GradleException("${key} in android/gateway-endpoints.properties must start with https://, because the phone sends messages that carry customers' money.")
+    }
+    return value
+}
+
+def buildEndpoint = { String key, String flavour ->
+    def value = endpointValue(key)
+    if (!value.isEmpty() && !value.startsWith("https://")) {
+        throw new GradleException("${key} in android/gateway-endpoints.properties must start with https://")
+    }
+    return value
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas".toString())
 }
@@ -20,6 +52,32 @@ android {
         versionName "1.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // The launcher label, so the two builds are told apart on the phone.
+        manifestPlaceholders = [appLabel: "Marketak"]
+    }
+
+    // One choice, two builds. production keeps the vendor's application id
+    // until Ali picks a name; the test build gets .test so both can be
+    // installed on the same phone side by side.
+    flavorDimensions "server"
+    productFlavors {
+        // Named staging rather than test: Gradle refuses a flavour name that
+        // starts with "test". This is the test build everywhere a person sees it.
+        staging {
+            dimension "server"
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+            manifestPlaceholders = [appLabel: "Marketak test"]
+            buildConfigField "String", "GATEWAY_URL", "\"${buildEndpoint('cloud', 'test')}\""
+            buildConfigField "String", "WEBHOOK_URL", "\"${buildEndpoint('test.webhook', 'test')}\""
+        }
+        production {
+            dimension "server"
+            manifestPlaceholders = [appLabel: "Marketak"]
+            buildConfigField "String", "GATEWAY_URL", "\"${buildEndpoint('cloud', 'production')}\""
+            buildConfigField "String", "WEBHOOK_URL", "\"${buildEndpoint('production.webhook', 'production')}\""
+        }
     }
     buildFeatures {
         viewBinding true
@@ -74,6 +132,16 @@ android {
             // fail on the mockable android.jar "not mocked" stub.
             returnDefaultValues = true
         }
+    }
+}
+
+// The flavour being packaged stops here if its address is blank, before any
+// APK exists. Configuration stays lazy so the other flavour still configures.
+["Staging": "test.webhook", "Production": "production.webhook"].each { flavour, key ->
+    tasks.matching {
+        it.name == "assemble${flavour}Debug" || it.name == "assemble${flavour}Release" || it.name == "bundle${flavour}Release"
+    }.configureEach {
+        doFirst { requireEndpoint(key, flavour) }
     }
 }
 
