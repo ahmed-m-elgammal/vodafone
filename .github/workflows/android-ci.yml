@@ -31,8 +31,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Not android-actions/setup-android: that action runs `sdkmanager tools`,
+      # and the command line tools now on the runner image no longer have a
+      # package by that name, so it fails before the build starts. The runner
+      # image already carries the SDK, so this only makes sure the two packages
+      # the build asks for are there.
+      - name: Android SDK
+        run: |
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMGR" ]; then
+            SDKMGR="$(command -v sdkmanager)"
+          fi
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Cache Gradle
         uses: actions/cache@v4
