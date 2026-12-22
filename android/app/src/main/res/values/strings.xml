@@ -12,10 +12,7 @@
     <string name="btn_continue">Continue</string>
     <string name="by_code">By Code</string>
     <string name="can_affect_battery_life">can affect battery life</string>
-    <string
-        name="click_continue_to_create_an_account_no_personal_information_is_required_nby_continuing_you_agree_to_our_privacy_policy_at_https_docs_sms_gate_app_privacy_policy">Click
-        Continue to create an account. No personal information is required.\nBy continuing, you
-        agree to our Privacy Policy at https://docs.sms-gate.app/privacy/policy/</string>
+    <string name="click_continue_to_create_an_account_no_personal_information_is_required">Click Continue to create an account. No personal information is required.</string>
     <string name="cloud_server_dotdotdot">Cloud server…</string>
     <string name="cloud_server">Cloud server</string>
     <string name="cloud">Cloud</string>
@@ -262,4 +259,10 @@
     <string name="transactions_detail_arrived_note">Exactly as it arrived on the phone.</string>
     <string name="transactions_detail_left_note">Exactly as it was sent from the phone.</string>
     <string name="transactions_close">Close</string>
+    <string name="background_setup_title">Keep the app running all day</string>
+    <string name="background_setup_battery">Android puts apps to sleep to save battery, and a sleeping app misses payments. Turn off battery optimisation for this app so it keeps reading messages and posting them.</string>
+    <string name="background_setup_autostart">%1$s phones also stop apps from starting themselves after a restart. Allow this app to start on its own, or the phone goes deaf until someone opens it.</string>
+    <string name="background_setup_fix_battery">Turn it off</string>
+    <string name="background_setup_fix_autostart">Autostart settings</string>
+    <string name="background_setup_skip">Not now</string>
 </resources>

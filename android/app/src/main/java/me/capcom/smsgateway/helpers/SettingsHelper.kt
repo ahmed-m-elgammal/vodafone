@@ -15,8 +15,14 @@ class SettingsHelper(private val context: Context) {
         migrate()
     }
 
+    /**
+     * Start on boot. On by default: a phone that restarts overnight and then
+     * stays deaf until someone opens the app is the failure this app exists to
+     * avoid. The manifest ships [BootReceiver] enabled, so the default here has
+     * to agree with it.
+     */
     var autostart: Boolean
-        get() = settings.getBoolean(PREF_KEY_AUTOSTART, false)
+        get() = settings.getBoolean(PREF_KEY_AUTOSTART, true)
         set(value) {
             // enable broadcast receiver
             context.packageManager.setComponentEnabledSetting(
@@ -27,6 +33,14 @@ class SettingsHelper(private val context: Context) {
 
             settings.edit { putBoolean(PREF_KEY_AUTOSTART, value) }
         }
+
+    /**
+     * Whether the one-time background-permission prompt has been shown. It asks
+     * once and never again, including when the answer was to skip it.
+     */
+    var backgroundSetupPrompted: Boolean
+        get() = settings.getBoolean(PREF_KEY_BACKGROUND_SETUP_PROMPTED, false)
+        set(value) = settings.edit { putBoolean(PREF_KEY_BACKGROUND_SETUP_PROMPTED, value) }
 
     var language: String
         get() {
@@ -52,6 +66,7 @@ class SettingsHelper(private val context: Context) {
 
     companion object {
         private const val PREF_KEY_AUTOSTART = "autostart"
+        private const val PREF_KEY_BACKGROUND_SETUP_PROMPTED = "background_setup_prompted"
 
         private const val APP_LANGUAGE = "app.language"
     }

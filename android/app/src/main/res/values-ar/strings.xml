@@ -11,10 +11,7 @@
     <string name="btn_continue">استمرار</string>
     <string name="by_code">بواسطة الكود</string>
     <string name="can_affect_battery_life">يمكن أن يؤثر على عمر البطارية</string>
-    <string
-        name="click_continue_to_create_an_account_no_personal_information_is_required_nby_continuing_you_agree_to_our_privacy_policy_at_https_docs_sms_gate_app_privacy_policy">انقر
-        فوق استمرار لإنشاء حساب. لا يلزم تقديم معلومات شخصية.\nمن خلال الاستمرار، فإنك توافق على
-        سياسة الخصوصية الخاصة بنا على https://docs.sms-gate.app/privacy/policy/</string>
+    <string name="click_continue_to_create_an_account_no_personal_information_is_required">انقر فوق استمرار لإنشاء حساب. لا يلزم تقديم معلومات شخصية.</string>
     <string name="cloud_server_dotdotdot">خادم السحاب…</string>
     <string name="cloud_server">خادم السحاب</string>
     <string name="cloud">سحابي</string>
@@ -238,4 +235,10 @@
     <string name="transactions_detail_arrived_note">كما وصلت على الهاتف بالضبط.</string>
     <string name="transactions_detail_left_note">كما أُرسلت من الهاتف بالضبط.</string>
     <string name="transactions_close">إغلاق</string>
+    <string name="background_setup_title">أبقِ التطبيق يعمل طوال اليوم</string>
+    <string name="background_setup_battery">أندرويد يوقف التطبيقات لتوفير البطارية، والتطبيق المتوقف لا يرى المدفوعات. أوقف تحسين البطارية لهذا التطبيق حتى يظل يقرأ الرسائل ويرسلها.</string>
+    <string name="background_setup_autostart">هواتف %1$s تمنع التطبيقات أيضًا من العمل من تلقاء نفسها بعد إعادة التشغيل. اسمح لهذا التطبيق بالتشغيل التلقائي، وإلا يصبح الهاتف لا يرى الرسائل حتى يفتحه أحد.</string>
+    <string name="background_setup_fix_battery">إيقافه</string>
+    <string name="background_setup_fix_autostart">إعدادات التشغيل التلقائي</string>
+    <string name="background_setup_skip">ليس الآن</string>
 </resources>

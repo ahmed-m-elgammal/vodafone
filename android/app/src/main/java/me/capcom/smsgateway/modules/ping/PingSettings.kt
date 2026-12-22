@@ -11,12 +11,26 @@ class PingSettings(
     val enabled: Boolean
         get() = intervalSeconds != null
 
+    /**
+     * Seconds between check-ins, or null when the person turned it off by
+     * setting zero.
+     *
+     * The check-in is what keeps the app alive and what bounds outbound delay
+     * (docs/latency.md). The foreground service with its permanent notification
+     * is the default, not an option to find in Settings: without it Android
+     * freezes the app, and the send queue and the uploads stall until someone
+     * opens the app. Five seconds is the interval the latency budget is written
+     * against, and it stays a setting, so raising it trades outbound delay for
+     * battery rather than needing a new build.
+     */
     var intervalSeconds: Int?
-        get() = storage.get<Int>(INTERVAL_SECONDS)?.takeIf { it > 0 }
+        get() = (storage.get<Int>(INTERVAL_SECONDS) ?: DEFAULT_INTERVAL_SECONDS).takeIf { it > 0 }
         set(value) = storage.set(INTERVAL_SECONDS, value)
 
     companion object {
         private const val INTERVAL_SECONDS = "interval_seconds"
+
+        const val DEFAULT_INTERVAL_SECONDS = 5
     }
 
     override fun export(): Map<String, *> {

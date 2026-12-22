@@ -1,13 +1,19 @@
 package me.capcom.smsgateway.ui
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.Html
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -20,6 +26,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.text.toSpanned
 import androidx.core.view.isVisible
@@ -31,6 +38,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.capcom.smsgateway.R
 import me.capcom.smsgateway.databinding.FragmentHomeBinding
+import me.capcom.smsgateway.helpers.AutostartHelper
 import me.capcom.smsgateway.helpers.SettingsHelper
 import me.capcom.smsgateway.modules.connection.ConnectionService
 import me.capcom.smsgateway.modules.events.EventBus
@@ -143,6 +151,118 @@ class HomeFragment : Fragment() {
         }
     }
 
+    /**
+     * The two things Android will not grant on its own, asked once, plainly, with
+     * a way to skip: exemption from battery optimisation, and on the manufacturer
+     * skins that kill background apps, the autostart switch.
+     *
+     * Both stand between "the app is installed" and "the app answers a payment at
+     * three in the morning", which is the whole job. Nothing is demanded: the
+     * prompt explains what Android does, and skipping it is a real button that
+     * does not come back.
+     */
+    private fun promptBackgroundSetupOnce() {
+        if (settingsHelper.backgroundSetupPrompted) return
+
+        val context = context ?: return
+        val needsBattery = !isIgnoringBatteryOptimizations(context)
+        val needsAutostart = AutostartHelper.needsAutostartHint(Build.MANUFACTURER)
+
+        // Nothing to ask for: a phone that already ignores the optimiser and has
+        // no autostart switch of its own.
+        if (!needsBattery && !needsAutostart) {
+            settingsHelper.backgroundSetupPrompted = true
+            return
+        }
+
+        settingsHelper.backgroundSetupPrompted = true
+
+        val message = buildString {
+            if (needsBattery) {
+                append(getString(R.string.background_setup_battery))
+            }
+            if (needsAutostart) {
+                if (isNotEmpty()) append("\n\n")
+                val brand = Build.MANUFACTURER
+                    ?.replaceFirstChar { it.uppercase() }
+                    ?: getString(R.string.app_name)
+                append(getString(R.string.background_setup_autostart, brand))
+            }
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.background_setup_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.background_setup_skip, null)
+
+        if (needsBattery) {
+            dialog.setPositiveButton(R.string.background_setup_fix_battery) { _, _ ->
+                requestIgnoreBatteryOptimizations()
+            }
+        }
+        if (needsAutostart) {
+            if (needsBattery) {
+                dialog.setNeutralButton(R.string.background_setup_fix_autostart) { _, _ ->
+                    openAutostartSettings()
+                }
+            } else {
+                dialog.setPositiveButton(R.string.background_setup_fix_autostart) { _, _ ->
+                    openAutostartSettings()
+                }
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return powerManager.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    private fun requestIgnoreBatteryOptimizations() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+
+        val context = context ?: return
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:${context.packageName}"))
+            )
+        } catch (e: ActivityNotFoundException) {
+            openAppSettings()
+        }
+    }
+
+    private fun openAutostartSettings() {
+        val target = AutostartHelper.targetFor(Build.MANUFACTURER)
+        if (target != null) {
+            try {
+                startActivity(
+                    Intent().setComponent(
+                        ComponentName(target.packageName, target.className)
+                    )
+                )
+                return
+            } catch (e: ActivityNotFoundException) {
+                // The skin renamed it, or the phone does not have one: fall
+                // through to the app's own page rather than doing nothing.
+            }
+        }
+
+        openAppSettings()
+    }
+
+    private fun openAppSettings() {
+        val context = context ?: return
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:${context.packageName}"))
+        )
+    }
+
     private fun setStartEnabled(enabled: Boolean) {
         _binding?.buttonStart?.isEnabled = enabled
     }
@@ -166,6 +286,8 @@ class HomeFragment : Fragment() {
         binding.textRemoteDeviceId.movementMethod = LinkMovementMethod.getInstance()
 
         binding.switchAutostart.isChecked = settingsHelper.autostart
+
+        promptBackgroundSetupOnce()
 
         binding.switchAutostart.setOnCheckedChangeListener { _, isChecked ->
             settingsHelper.autostart = isChecked
