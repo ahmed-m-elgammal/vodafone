@@ -34,7 +34,7 @@ MVVM still applies, in Android's own form: the screen, the view model, the repos
 | [docs/sim-attribution.md](docs/sim-attribution.md) | Two wallets on one handset, and how a message is tied to a number. |
 | [docs/server-contract.md](docs/server-contract.md) | What the app posts, how it is signed, and what it must never decide. |
 | [docs/settings.md](docs/settings.md) | What is a setting rather than a constant, what exists to be deleted, and the one open question. |
-| [docs/app-adaptations.md](docs/app-adaptations.md) | The app itself: the licence, the six edits and why, and what was left alone. |
+| [docs/app-adaptations.md](docs/app-adaptations.md) | The app itself: the licence, every edit and why, and what was left alone. |
 
 ## What this repository must never contain
 
