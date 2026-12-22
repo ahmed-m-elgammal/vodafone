@@ -72,7 +72,7 @@ android {
             buildConfigField "String", "GATEWAY_URL", "\"${buildEndpoint('cloud', 'test')}\""
             buildConfigField "String", "WEBHOOK_URL", "\"${buildEndpoint('test.webhook', 'test')}\""
         }
-        productionServer {
+        production {
             dimension "server"
             manifestPlaceholders = [appLabel: "Marketak"]
             buildConfigField "String", "GATEWAY_URL", "\"${buildEndpoint('cloud', 'production')}\""
