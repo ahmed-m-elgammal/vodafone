@@ -1,0 +1,24 @@
+SMS Gateway for Android
+Copyright (c) capcom6 and the project's contributors
+https://github.com/capcom6/android-sms-gateway
+
+Licensed under the Apache License, Version 2.0 (see LICENSE in this directory).
+
+This copy is modified. It was taken from upstream commit
+7c56ca2e396c98b0d30fc94a7d1de04dd0ae028e and changed in eight files for the
+Marketak Vodafone Cash gateway:
+
+  app/src/main/java/me/capcom/smsgateway/modules/messages/providers/SimSelector.kt
+  app/src/main/java/me/capcom/smsgateway/modules/messages/providers/BaseSmsSendProvider.kt
+  app/src/main/java/me/capcom/smsgateway/modules/messages/providers/MmsSendProvider.kt
+  app/src/main/java/me/capcom/smsgateway/modules/messages/providers/PhoneNormalizer.kt
+  app/src/test/java/me/capcom/smsgateway/modules/messages/providers/SimSelectorTest.kt
+  app/src/test/java/me/capcom/smsgateway/modules/messages/providers/BaseSmsSendProviderTest.kt
+  app/src/test/java/me/capcom/smsgateway/modules/messages/providers/MmsSendProviderTest.kt
+  app/src/test/java/me/capcom/smsgateway/modules/messages/providers/PhoneNormalizerTest.kt
+
+Every change, and the reason for it, is in ../docs/app-adaptations.md.
+
+The name and logo of the upstream project are not licensed by Apache 2.0
+(section 6). This build is private and sideloaded; it is not distributed under
+that name.

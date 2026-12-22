@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Marketak brand v2 (crimson), from the product's own tokens.json.
+      Light mode only, as the brand is. Colours are named for what they mean, so
+      a change of brand is a change to this file and nothing else.
+
+      Every text-on-colour pair below is one the brand has already checked
+      against WCAG 2.2 AA, so a row that reads badly is a layout mistake, not a
+      colour one.
+    -->
+    <color name="brand_primary">#FFBE123C</color>
+    <color name="brand_primary_deep">#FF9F1239</color>
+    <color name="brand_primary_soft">#FFFFE4E6</color>
+    <color name="brand_on_primary_soft">#FF881337</color>
+    <color name="brand_on_primary_muted">#E6FFFFFF</color>
+    <color name="brand_accent">#FFF43F5E</color>
+    <color name="brand_background">#FFFAF6F5</color>
+    <color name="brand_surface">#FFFFFFFF</color>
+    <color name="brand_surface_alt">#FFFFE4E6</color>
+    <color name="brand_neutral_tint">#FFE7E0DA</color>
+    <color name="brand_border">#FFF5E4E1</color>
+    <color name="brand_text_primary">#FF1C1917</color>
+    <color name="brand_text_secondary">#FF57534E</color>
+
+    <!-- Delivery states. Green means it got there, amber means it is still
+         trying, red means it stopped, and grey means the app cannot say. -->
+    <color name="state_success">#FF15803D</color>
+    <color name="state_success_soft">#FFDCFCE7</color>
+    <color name="state_on_success_soft">#FF14532D</color>
+    <color name="state_warning">#FF92400E</color>
+    <color name="state_warning_soft">#FFFEF3C7</color>
+    <color name="state_on_warning_soft">#FF78350F</color>
+    <color name="state_error">#FFB3261E</color>
+    <color name="state_error_soft">#FFFEE2E2</color>
+    <color name="state_on_error_soft">#FF7F1D1D</color>
+    <color name="state_neutral_soft">#FFE7E0DA</color>
+    <color name="state_on_neutral_soft">#FF44403C</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="grey_700">#FF57534E</color>
+    <color name="red_800">#FFB3261E</color>
+    <color name="progressBarOverlay">#33FFFFFF</color>
+
+    <!-- Names the app already used for its upstream purple and teal. They now
+         hold Marketak colours, so untouched layouts pick up the brand without
+         being rewritten. -->
+    <color name="purple_200">#FFF43F5E</color>
+    <color name="purple_500">#FFBE123C</color>
+    <color name="purple_700">#FF9F1239</color>
+    <color name="teal_200">#FFF43F5E</color>
+    <color name="teal_700">#FF9F1239</color>
+</resources>
