@@ -216,7 +216,7 @@
     <string name="transactions_state_unknown">غير مسجل</string>
     <string name="transactions_all_delivered">كل الحركات وصلت</string>
     <string name="transactions_all_delivered_hint">كل رسالة على هذا الهاتف وصلت للسيرفر.</string>
-    <string name="transactions_not_delivered">%1$d لم تصل</string>
+    <string name="transactions_not_delivered">لم تصل %1$d</string>
     <string name="transactions_not_delivered_hint">هذه لم تصل للسيرفر. اضغط لعرضها وحدها.</string>
     <string name="transactions_show_all">عرض الكل</string>
     <string name="transactions_show_undelivered">عرض</string>
