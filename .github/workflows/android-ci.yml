@@ -185,7 +185,9 @@ jobs:
       - name: Name the APK after the server it points at
         run: |
           set -e
-          cp "app/build/outputs/apk/${SERVER}/debug/app-${SERVER}-debug.apk" \
+          # The Gradle flavour is staging for the test build, production otherwise.
+          FLAVOUR_DIR=$(echo "$FLAVOR" | tr '[:upper:]' '[:lower:]')
+          cp "app/build/outputs/apk/${FLAVOUR_DIR}/debug/app-${FLAVOUR_DIR}-debug.apk" \
              "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
           ls -l "app/build/outputs/apk/marketak-${SERVER}-debug.apk"
 
