@@ -29,7 +29,7 @@ The customer can type the transaction code before the message has been posted. T
 
 The phone's own share is hops 2 and 3: 1.8 s p95, 3 s p99. The server's share is hop 4: 500 ms p95. Phone plus server lands at 2.3 s p95, which is where the 2.5 s target comes from, with the rest as room.
 
-Not in this budget, and it should not be: the customer's own typing, 15 to 40 seconds and the largest single term in the whole journey; the outbound shop text, bounded by the check-in interval as described below; and the fifteen minutes an unpaid order waits.
+Not in this budget, and it should not be: the customer's own typing, 15 to 40 seconds and the largest single term in the whole journey; the outbound shop text, which waits on the server's one-minute sweep or on the phone's fifteen-minute pull as described below; and the fifteen minutes an unpaid order waits.
 
 ## What the phone must not do on this path
 
@@ -47,15 +47,25 @@ Not in this budget, and it should not be: the customer's own typing, 15 to 40 se
 
 The reason is structural rather than a preference. The phone sits behind a mobile network with no inbound address, so the server cannot call it. For inbound, the phone holds the message and the server has nothing to ask for, so pushing is both the fastest route and the only one. For outbound, the only way for a server to reach a phone it cannot dial is for the phone to ask.
 
-The consequence belongs in the design rather than in a footnote: **outbound delay is bounded by the check-in interval.** At a five second interval a shop hears about an order within five seconds; at thirty seconds it hears within thirty. So the check-in interval is a latency setting, not only a health setting.
+The consequence belongs in the design rather than in a footnote, and it is not the one this page first claimed: **outbound delay is not bounded by the check-in interval.** The check-in says the phone is alive. It is not what carries a job to it. What bounds the outbound text is the path the confirmation takes once the server has written the row:
 
-It is also the number the dead-phone threshold is measured against, so the two are chosen together: the threshold has to be several intervals long, or one missed check-in takes Vodafone Cash off at checkout. At a five second interval, three minutes is thirty-six missed check-ins, which is a generous margin. At a sixty second interval, the same three minutes is three misses, which is not.
+| The phone's live connection | How the job reaches it | Worst case |
+| --- | --- | --- |
+| up, the push lands | the server sends the moment the row is written | a few seconds |
+| up, the push is missed | the server's one-minute sweep | about a minute |
+| down | the fifteen-minute periodic pull, then the sweep | about sixteen minutes |
+
+The check-in does ask for work on each beat, so a job is normally fetched on the next one. But the fifteen-minute pull is the floor when the live connection is down, and no check-in interval shortens it: a five second interval does not buy a five second shop text, and a phone whose connection has dropped costs about sixteen minutes whatever the interval is.
+
+So the interval is a health setting and a battery setting, not the outbound latency setting. It is still the number the dead-phone threshold is measured against, which is why the two are chosen together.
+
+The threshold has to be several intervals long, or one missed check-in takes Vodafone Cash off at checkout. At a five second interval, three minutes is thirty-six missed check-ins, which is a generous margin. At a sixty second interval, the same three minutes is three misses, which is not.
 
 The alternative, a connection the server can push down, would take the interval out of the outbound path and cost a much bigger build: a persistent connection, its own reconnect logic and its own failure modes. Not worth it while the outbound traffic is one or two texts per order.
 
 ## Battery is the other side of it
 
-Every check-in is a request. A five second interval on a phone that stays awake all day is real battery, and a phone that dies is a phone that stops taking payments. The trade is explicit: shorter interval, faster shop texts and faster dead-phone detection; longer interval, less battery. Whichever number is chosen, the app must reuse one long-lived connection instead of opening a fresh one per check-in, or the handshake costs more than the request.
+Every check-in is a request. A five second interval on a phone that stays awake all day is real battery, and a phone that dies is a phone that stops taking payments. The trade is explicit: shorter interval, faster dead-phone detection and a quicker next ask for work; longer interval, less battery. Whichever number is chosen, the app must reuse one long-lived connection instead of opening a fresh one per check-in, or the handshake costs more than the request.
 
 ## How this gets measured, with no new field
 
