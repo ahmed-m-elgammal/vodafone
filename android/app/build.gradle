@@ -62,7 +62,9 @@ android {
     // installed on the same phone side by side.
     flavorDimensions "server"
     productFlavors {
-        testServer {
+        // Named staging rather than test: Gradle refuses a flavour name that
+        // starts with "test". This is the test build everywhere a person sees it.
+        staging {
             dimension "server"
             applicationIdSuffix ".test"
             versionNameSuffix "-test"
@@ -135,7 +137,7 @@ android {
 
 // The flavour being packaged stops here if its address is blank, before any
 // APK exists. Configuration stays lazy so the other flavour still configures.
-["TestServer": "test.webhook", "ProductionServer": "production.webhook"].each { flavour, key ->
+["Staging": "test.webhook", "Production": "production.webhook"].each { flavour, key ->
     tasks.matching {
         it.name == "assemble${flavour}Debug" || it.name == "assemble${flavour}Release" || it.name == "bundle${flavour}Release"
     }.configureEach {

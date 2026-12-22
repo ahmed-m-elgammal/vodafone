@@ -104,7 +104,7 @@ polling, no worker, no service, no permission, no third copy of the messages.
 **One build per server.** The app used to find its address in a setting
 somebody typed on the handset, and fell back to the vendor's cloud when nobody
 had. That is two ways to end up pointing at the wrong place, and both of them
-are gone. There are now two builds, `testServer` and `productionServer`, and
+are gone. There are now two builds, `staging` (the test one) and `production`, and
 each bakes its own addresses in from
 [`android/gateway-endpoints.properties`](../android/gateway-endpoints.properties),
 the one file where they are written: the webhook the phone registers (ours, one
@@ -134,5 +134,5 @@ build writes `app/schemas/.../26.json`, which is why it is not in this commit.
 - A signing keystore for a release build, or the debug variant.
 - Which server it talks to: `testServer` or `productionServer`. CI offers it as
   one choice at the top of the run and defaults to test; locally it is
-  `./gradlew assembleTestServerDebug` or `assembleProductionServerDebug`.
+  `./gradlew assembleStagingDebug` or `assembleProductionDebug`.
 - The send path the server uses is the gateway's cloud API (`/3rdparty/v1/messages`), so the phone registers with the cloud server and the app runs in Cloud server mode. The webhook is configured in the app, and the signing key it shows is the one the server holds as a secret.

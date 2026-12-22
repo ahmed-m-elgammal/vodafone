@@ -51,14 +51,14 @@ jobs:
           set -e
           case "$SERVER" in
             test)
-              FLAVOR=TestServer
+              FLAVOR=Staging
               ;;
             production)
               if [ "$CONFIRM" != "production" ]; then
                 echo "::error::A production build needs the confirmation field filled with the word production. Nothing was built."
                 exit 1
               fi
-              FLAVOR=ProductionServer
+              FLAVOR=Production
               ;;
             *)
               echo "::error::server must be test or production, not '$SERVER'."
@@ -167,7 +167,7 @@ jobs:
       # Both flavours, always: the address rule and the gateway wiring are
       # tested for the build that ships as well as the one that does not.
       - name: Unit tests, both builds
-        run: ./gradlew --no-daemon --stacktrace testTestServerDebugUnitTest testProductionServerDebugUnitTest
+        run: ./gradlew --no-daemon --stacktrace testStagingDebugUnitTest testProductionDebugUnitTest
 
       - name: Build the ${{ github.event.inputs.server || 'test' }} APK
         run: ./gradlew --no-daemon --stacktrace assemble${FLAVOR}Debug
